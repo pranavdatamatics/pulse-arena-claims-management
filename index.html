@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse Insurance & Arena Belgium — Claims Management System</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom Typography & Heuristic Stylesheet -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="h-full flex flex-col font-sans text-slate-900 bg-slate-50 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Top Utility Bar (Persistent Header) -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand & Federation Context -->
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-lg text-white shadow-md">
+          P
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-bold tracking-tight text-white text-base">Pulse & Arena</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-blue-900/80 text-blue-300 font-medium border border-blue-700/50">ACFF / VVCS Live</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Belgian Sports Bodily-Injury Adjudication Engine</p>
+        </div>
+      </div>
+
+      <!-- Global System Controls & Persona Switcher -->
+      <div class="flex items-center space-x-4">
+        <!-- Alert Badge Counter -->
+        <button id="btn-manager-drawer" class="relative p-2 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400" aria-label="Open Manager Escalation Drawer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+          <span id="alert-counter-badge" class="absolute top-1 right-1 w-4 h-4 bg-amber-500 text-[10px] font-bold rounded-full flex items-center justify-center text-slate-900">2</span>
+        </button>
+
+        <!-- Persona Simulation Switcher -->
+        <div class="flex items-center space-x-2 bg-slate-800 p-1.5 rounded-lg border border-slate-700">
+          <label for="persona-switcher" class="text-xs text-slate-400 font-medium hidden md:inline">Role:</label>
+          <select id="persona-switcher" class="bg-slate-900 text-xs font-semibold text-white border-0 rounded px-2 py-1 focus:ring-1 focus:ring-blue-400 cursor-pointer">
+            <option value="alex">Alex Triage (Intake SR-01)</option>
+            <option value="marc" selected>Marc Adjudicator (Claims SR-02/03)</option>
+            <option value="claire">Claire Controller (Manager SR-04)</option>
+            <option value="simon">Simon Ledger (Accountant SR-05)</option>
+          </select>
+        </div>
+
+        <!-- Insusoft Link Status -->
+        <div class="hidden lg:flex items-center space-x-1.5 text-xs text-emerald-400 bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-800">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Insusoft Sync OK</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="bg-slate-900/95 border-t border-slate-800/80 px-4 sm:px-6 lg:px-8" aria-label="Workspaces">
+      <div class="max-w-7xl mx-auto flex space-x-1 sm:space-x-4 overflow-x-auto no-scrollbar" role="tablist">
+        <button role="tab" aria-selected="true" id="tab-btn-dashboard" data-target="screen-operational-dashboard" class="nav-tab active-tab">
+          <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+          Triage & Operations
+        </button>
+        <button role="tab" aria-selected="false" id="tab-btn-dossier" data-target="screen-claim-dossier" class="nav-tab">
+          <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          Claim Dossier 360
+        </button>
+        <button role="tab" aria-selected="false" id="tab-btn-calculation" data-target="screen-calculation-adjudication" class="nav-tab">
+          <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          INAMI Adjudication Matrix
+        </button>
+        <button role="tab" aria-selected="false" id="tab-btn-payment" data-target="screen-payment-batch-verification" class="nav-tab">
+          <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+          Payment Batch & Isabel
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="flex-1 overflow-y-auto max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 1: Operations Dashboard & Triage (FR-01, FR-05)   -->
+    <!-- ======================================================== -->
+    <section id="screen-operational-dashboard" class="screen-view space-y-6" aria-labelledby="heading-ops-triage">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+        <div>
+          <h1 id="heading-ops-triage" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Claims Operations & Ingestion Triage</h1>
+          <p class="text-sm text-slate-600 mt-1">Multilingual OCR intake, unreferenced declarations, and queue triage across Belgian sports federations.</p>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button id="btn-quick-new-declaration" class="btn-primary flex items-center shadow-sm">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Simulate Incoming Post (PDF)
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Metric Ribbon -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="card-kpi">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <span>Daily Intake</span>
+            <span class="p-1 rounded bg-blue-100 text-blue-700"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2" id="kpi-intake-count">34</div>
+          <p class="text-xs text-emerald-600 font-medium mt-1">+18% from last week</p>
+        </div>
+        <div class="card-kpi border-amber-200 bg-amber-50/30">
+          <div class="flex items-center justify-between text-amber-700 text-xs font-semibold uppercase tracking-wider">
+            <span>OCR Triage Pending</span>
+            <span class="p-1 rounded bg-amber-100 text-amber-800"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-amber-900 mt-2" id="kpi-triage-pending">3</div>
+          <p class="text-xs text-amber-700 font-medium mt-1">Confidence &lt; 80% requires audit</p>
+        </div>
+        <div class="card-kpi">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <span>Ready for Isabel</span>
+            <span class="p-1 rounded bg-emerald-100 text-emerald-700"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2" id="kpi-ready-batch">12</div>
+          <p class="text-xs text-slate-500 font-medium mt-1">Total €8,420.50 pre-cleared</p>
+        </div>
+        <div class="card-kpi border-red-200 bg-red-50/20">
+          <div class="flex items-center justify-between text-red-700 text-xs font-semibold uppercase tracking-wider">
+            <span>Financial Holds</span>
+            <span class="p-1 rounded bg-red-100 text-red-700"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg></span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-red-900 mt-2" id="kpi-financial-holds">4</div>
+          <p class="text-xs text-red-600 font-medium mt-1">Unpaid club premium (BR-05)</p>
+        </div>
+      </div>
+
+      <!-- Interactive Filter Ribbon -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="w-full md:w-96 relative">
+          <input type="text" id="triage-search-input" placeholder="Search claimant, club, doc ID, or IBAN..." class="input-search pl-10 pr-4 py-2 w-full text-sm rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <span class="text-xs font-semibold text-slate-500 uppercase">Filter:</span>
+          <button class="pill-filter active" data-filter="all">All Ingestion</button>
+          <button class="pill-filter" data-filter="high-confidence">High Confidence (>=85%)</button>
+          <button class="pill-filter" data-filter="needs-verification">Amber Verification (&lt;80%)</button>
+          <button class="pill-filter" data-filter="tampered">Suspected Tamper</button>
+        </div>
+      </div>
+
+      <!-- Dual-Pane Split Layout: Triage List & Live OCR Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Triage Queue Table / Cards -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Multi-Channel Ingestion Feed</h3>
+              <p class="text-xs text-slate-500">Click item to inspect side-by-side OCR extraction or press <kbd class="px-1.5 py-0.5 text-[10px] bg-slate-200 rounded text-slate-700 font-mono">C</kbd> to claim task.</p>
+            </div>
+            <span class="text-xs text-slate-500 font-medium" id="triage-queue-count">Showing 3 items</span>
+          </div>
+          <div class="divide-y divide-slate-100 overflow-x-auto" id="triage-table-body">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Live OCR Document Inspection Panel -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4 sticky top-24" id="ocr-inspection-panel">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+              <h3 class="text-base font-bold text-slate-900" id="inspector-doc-id">DOC-2024-001</h3>
+            </div>
+            <span id="inspector-confidence-pill" class="badge-green">High Confidence 94%</span>
+          </div>
+
+          <!-- Tamper Warning Callout (Visible conditionally) -->
+          <div id="tamper-warning-box" class="hidden p-3 rounded-lg bg-red-50 border border-red-300 text-xs text-red-800 flex items-start space-x-2">
+            <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <div>
+              <strong class="font-bold block">Tamper Alert: Inconsistent Fonts Detected</strong>
+              Diagnosis text font differs from standard Belgian hospital PDF raster format. Escalate for fraud verification.
+            </div>
+          </div>
+
+          <!-- Side-by-side Extracted Fields Form -->
+          <form id="ocr-verification-form" class="space-y-3.5" onsubmit="return false;">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Victim Name & DOB</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="ocr-input-name" value="Lucas Moreau" class="input-text text-sm" required>
+                <input type="text" id="ocr-input-dob" value="12/04/2002" class="input-text text-sm" required>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Club / Federation</label>
+              <input type="text" id="ocr-input-club" value="RFC Liège (ACFF / KBVB)" class="input-text text-sm" required>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Injury Diagnosis & Date of Accident</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="ocr-input-injury" value="Knee Meniscus Tear" class="input-text text-sm" required>
+                <input type="text" id="ocr-input-date" value="14/10/2024" class="input-text text-sm" required>
+              </div>
+            </div>
+
+            <!-- IBAN with Confidence and Manual Verification State -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-slate-600">Disbursement IBAN</label>
+                <span id="iban-confidence-tag" class="text-[11px] font-bold text-emerald-600">Confidence: 94%</span>
+              </div>
+              <div class="relative flex rounded-md shadow-sm">
+                <input type="text" id="ocr-input-iban" value="BE68539007547034" class="input-text text-sm font-mono uppercase tracking-wide pr-24 flex-1">
+                <button type="button" id="btn-verify-iban-field" class="absolute right-1 top-1 bottom-1 px-2.5 text-xs font-semibold rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-colors">
+                  Verify Field
+                </button>
+              </div>
+              <p id="iban-validation-msg" class="text-xs text-slate-500 mt-1 flex items-center">
+                <svg class="w-3.5 h-3.5 text-emerald-500 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                Belgian format validated (Belfius Bank Brussels)
+              </p>
+            </div>
+
+            <!-- Ageing SLA Info -->
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex justify-between items-center">
+              <span>Chasing Timer (SLA):</span>
+              <span class="font-semibold text-slate-800">Day 2 of 14 (Automated chase on Day 14)</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-end space-x-3">
+              <button type="button" id="btn-flag-fraud" class="btn-secondary text-red-600 border-red-300 hover:bg-red-50 text-xs py-2 px-3">
+                Flag Tampering
+              </button>
+              <button type="button" id="btn-confirm-registration" class="btn-primary text-xs py-2 px-4 shadow-sm flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                Confirm Registration
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 2: Claim Dossier 360 (FR-02, FR-06)               -->
+    <!-- ======================================================== -->
+    <section id="screen-claim-dossier" class="screen-view space-y-6 hidden" aria-labelledby="heading-claim-dossier">
+      <!-- Sticky Header Entity Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xl shrink-0">
+              LM
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="heading-claim-dossier" class="text-xl sm:text-2xl font-extrabold text-slate-900">CLM-2024-1044 — Lucas Moreau</h1>
+                <span class="badge-blue">Football Bodily Injury</span>
+                <span id="dossier-status-pill" class="badge-green">Active / In Adjudication</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                DOB: <strong class="text-slate-700">12/04/2002</strong> | Policy: <strong class="text-slate-700">POL-RFC-9921 (RFC Liège)</strong> | Accident: <strong class="text-slate-700">14/10/2024</strong> | IBAN: <span class="font-mono text-slate-700 font-semibold">BE68 5390 0754 7034</span>
+              </p>
+            </div>
+          </div>
+          <!-- Action Center -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-trigger-chase-modal" class="btn-secondary text-xs">
+              <svg class="w-4 h-4 mr-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+              Dispatch Chase / Reminder
+            </button>
+            <button id="btn-toggle-financial-hold" class="btn-secondary text-xs text-amber-700 border-amber-300 hover:bg-amber-50">
+              Toggle Financial Hold
+            </button>
+            <button id="btn-jump-adjudicate" class="btn-primary text-xs shadow-sm">
+              Assess Medical Expenses &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Hold Status Banner (Controlled via JS) -->
+        <div id="dossier-hold-banner" class="mt-4 p-3.5 rounded-lg bg-red-50 border border-red-300 text-red-900 text-xs sm:text-sm hidden items-center justify-between">
+          <div class="flex items-center space-x-2.5">
+            <svg class="w-5 h-5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <span><strong>Financial Hold Active (BR-05):</strong> Federation membership premium unpaid by RFC Liège. Claim registered, but payment disbursement locked.</span>
+          </div>
+          <button id="btn-release-hold-inline" class="ml-3 shrink-0 text-xs font-bold text-red-700 underline hover:text-red-900">Simulate Premium Receipt</button>
+        </div>
+      </div>
+
+      <!-- 3-Column Dossier Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Column 1: Reserve Management & Medical Context -->
+        <div class="lg:col-span-4 space-y-6">
+          <!-- Reserve Allocation Card -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 class="text-base font-bold text-slate-900">Reserve Management</h3>
+              <span class="badge-green">Auto-Assigned (BR-12)</span>
+            </div>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600">Standard Meniscus Reserve:</span>
+                <span class="font-mono font-bold text-slate-900 text-base">€1,200.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600">Payments Settled to Date:</span>
+                <span class="font-mono font-bold text-emerald-700">€0.00</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-blue-600 h-2.5 rounded-full" style="width: 100%"></div>
+              </div>
+              <div class="flex justify-between items-center text-xs text-slate-500">
+                <span>Remaining Reserve Balance:</span>
+                <span class="font-mono font-semibold text-slate-700">€1,200.00</span>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-200">
+              <button id="btn-simulate-high-reserve" class="w-full text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-300 py-2 rounded-lg transition-colors">
+                Simulate Reserve &gt; €7,000 (Triggers Approval)
+              </button>
+            </div>
+          </div>
+
+          <!-- Duplicate / Relapse Checker Widget -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center justify-between">
+              <span>Historical Indexing</span>
+              <span class="text-xs text-blue-600 font-normal">Cross-Federation</span>
+            </h3>
+            <p class="text-xs text-slate-600">Automatic scan of past 5 years across all Belgian sport clubs by DOB and National Registry.</p>
+            <button id="btn-trigger-relapse-modal" class="w-full btn-secondary text-xs text-amber-800 border-amber-300 hover:bg-amber-50 flex items-center justify-center">
+              <svg class="w-4 h-4 mr-1.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+              Test Relapse Check Modal (Jean Dupont)
+            </button>
+          </div>
+        </div>
+
+        <!-- Column 2 & 3: Chronological Audit & Communication Timeline -->
+        <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Chronological Audit & Communication Timeline</h3>
+              <p class="text-xs text-slate-500">Tamper-evident log with EU AI Act disclosure tracking and bilingual correspondence.</p>
+            </div>
+            <span class="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded font-mono font-medium">4 Events Logged</span>
+          </div>
+
+          <!-- Timeline Stream -->
+          <div class="space-y-4 relative before:absolute before:inset-0 before:left-3.5 before:w-0.5 before:bg-slate-200" id="dossier-timeline-stream">
+            <!-- Event 1: Intake OCR -->
+            <div class="relative flex items-start space-x-3 text-sm pl-8">
+              <div class="absolute left-1.5 top-1.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow-sm"></div>
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 w-full">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-800 text-xs">OCR Declaration Ingestion & Classification</span>
+                  <span class="text-[11px] text-slate-400">14/10/2024 09:14 CET</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Multilingual engine (FR/NL) extracted declaration form. Confidence score 0.94. Auto-assigned to Marc Adjudicator.</p>
+                <div class="mt-2 text-[11px] text-slate-500 bg-white p-2 rounded border border-slate-100 font-mono">
+                  Actor: System AutoIngest | Hash: sha256:d8b2e1... | Status: Registered
+                </div>
+              </div>
+            </div>
+
+            <!-- Event 2: Reserve Allocation -->
+            <div class="relative flex items-start space-x-3 text-sm pl-8">
+              <div class="absolute left-1.5 top-1.5 w-4 h-4 rounded-full bg-blue-500 border-2 border-white shadow-sm"></div>
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 w-full">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-800 text-xs">Baseline Reserve Set (BR-12)</span>
+                  <span class="text-[11px] text-slate-400">14/10/2024 09:15 CET</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Applied injury scale: Knee meniscus tear. Initial financial reserve booked at €1,200.00.</p>
+              </div>
+            </div>
+
+            <!-- Event 3: Automated Chase Dispatch -->
+            <div class="relative flex items-start space-x-3 text-sm pl-8">
+              <div class="absolute left-1.5 top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 w-full">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-indigo-900 text-xs">Automated Outbound Dispatch: CHASE_MUTUALITY_NL</span>
+                  <span class="text-[11px] text-slate-400">28/10/2024 00:00 CET</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Automated 14-day chase for mutuality reimbursement overviews sent to victim via registered email.</p>
+                <div class="mt-2 p-2 rounded bg-indigo-50/70 border border-indigo-100 text-[11px] text-indigo-900">
+                  <em>&ldquo;Beste Lucas, gelieve uw ziekenfondsoverzichten te bezorgen...&rdquo;</em>
+                  <div class="mt-1 text-[10px] text-slate-500 font-medium">
+                    EU AI Act Disclosure: &ldquo;Automated notification generated by Pulse Insurance Claims Engine&rdquo; | Delivery: <span class="text-emerald-700 font-semibold">Delivered</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 3: INAMI Adjudication Matrix (FR-03, FR-05)       -->
+    <!-- ======================================================== -->
+    <section id="screen-calculation-adjudication" class="screen-view space-y-6 hidden" aria-labelledby="heading-inami-matrix">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 id="heading-inami-matrix" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Medical Expense Assessment & Reimbursement Breakdown</h1>
+            <span class="badge-blue">INAMI / RIZIV 2024 Scales</span>
+          </div>
+          <p class="text-sm text-slate-600 mt-1">Claim CLM-2024-1044 (Lucas Moreau) — Automated tariff line adjudication, mutuality deductions, and policy excess franchise.</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="btn-recalculate-decompte" class="btn-secondary text-xs flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Recalculate Statement Décompte
+          </button>
+          <button id="btn-add-expense-line" class="btn-primary text-xs flex items-center shadow-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            Add Expense Line
+          </button>
+        </div>
+      </div>
+
+      <!-- Belgian Policy Franchise Excess Tracker & Category Sub-limit Meters -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card-kpi bg-slate-900 text-white border-slate-800">
+          <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider flex justify-between">
+            <span>Policy Deductible Franchise</span>
+            <span class="text-blue-400 font-bold" id="franchise-status-tag">Applied €25.00</span>
+          </div>
+          <div class="text-2xl font-bold text-white mt-1">€25.00 <span class="text-xs text-slate-400 font-normal">per accident</span></div>
+          <p class="text-xs text-slate-300 mt-1">Deducted on first statement. Subsequent statements apply €0 (RC-01).</p>
+        </div>
+        <div class="card-kpi">
+          <div class="text-xs text-slate-500 font-semibold uppercase tracking-wider flex justify-between">
+            <span>Physiotherapy Cap</span>
+            <span class="text-slate-700 font-bold">3 / 20 Sessions</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 mt-2.5 overflow-hidden">
+            <div class="bg-teal-600 h-2.5 rounded-full" style="width: 15%"></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">No supplement allowed under Easyclub (BR-16).</p>
+        </div>
+        <div class="card-kpi">
+          <div class="text-xs text-slate-500 font-semibold uppercase tracking-wider flex justify-between">
+            <span>Pharmacy CNK Sub-limit</span>
+            <span class="text-slate-700 font-bold">€42.10 / €250.00</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 mt-2.5 overflow-hidden">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: 17%"></div>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">INAMI recognized medication codes only.</p>
+        </div>
+      </div>
+
+      <!-- Medical Assessment Line Items Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              <tr>
+                <th scope="col" class="px-4 py-3">Date / Description</th>
+                <th scope="col" class="px-4 py-3 font-mono">INAMI Code</th>
+                <th scope="col" class="px-4 py-3 text-right">Provider Charged</th>
+                <th scope="col" class="px-4 py-3 text-right">Mutuality Share</th>
+                <th scope="col" class="px-4 py-3 text-right">Official Tariff</th>
+                <th scope="col" class="px-4 py-3 text-right font-bold text-slate-900">Reimbursed Amount</th>
+                <th scope="col" class="px-4 py-3">Reason Code & Notes</th>
+                <th scope="col" class="px-4 py-3 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="inami-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Calculation Summary Dock -->
+        <div class="bg-slate-50 p-4 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center space-x-4 text-xs text-slate-600">
+            <span>Gross Adjudicated: <strong class="font-mono text-slate-800 text-sm" id="dock-gross">€765.00</strong></span>
+            <span>&bull;</span>
+            <span>Mutuality Share: <strong class="font-mono text-slate-800 text-sm" id="dock-mutuality">-€412.00</strong></span>
+            <span>&bull;</span>
+            <span>Franchise Deductible: <strong class="font-mono text-red-700 text-sm" id="dock-franchise">-€25.00</strong></span>
+          </div>
+          <div class="flex items-center space-x-4">
+            <div class="text-right">
+              <span class="text-xs text-slate-500 uppercase font-semibold block">Net Payable Quittance:</span>
+              <span class="text-xl sm:text-2xl font-black text-slate-900 font-mono" id="dock-net-total">€740.00</span>
+            </div>
+            <button id="btn-approve-settlement" class="btn-primary px-5 py-2.5 text-sm shadow-md flex items-center font-bold">
+              <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Approve & Generate Quittance
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SCREEN 4: Payment Batch Pre-Check & Isabel (FR-04, FR-05)-->
+    <!-- ======================================================== -->
+    <section id="screen-payment-batch-verification" class="screen-view space-y-6 hidden" aria-labelledby="heading-payment-batch">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 id="heading-payment-batch" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Accounting Payment Pre-Check & Isabel Release</h1>
+            <span class="badge-amber">Maker-Checker Gate (BR-30)</span>
+          </div>
+          <p class="text-sm text-slate-600 mt-1">Weekly settlement run inspection, dual-signoff authorization, and single-account payout verification (BR-07).</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="btn-simulate-split-payout" class="btn-secondary text-xs text-red-700 border-red-300 hover:bg-red-50">
+            Test Split-Payout Attempt (BR-07)
+          </button>
+          <button id="btn-export-isabel" class="btn-primary text-xs flex items-center shadow-sm disabled:opacity-50 disabled:cursor-not-allowed" title="Pre-requisite: All flagged items verified">
+            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Export Batch to Isabel 6
+          </button>
+        </div>
+      </div>
+
+      <!-- Batch Security Warning Banner -->
+      <div id="batch-alert-banner" class="p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-start justify-between">
+        <div class="flex items-start space-x-3">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+          <div class="text-xs sm:text-sm text-amber-900">
+            <strong class="font-bold block">Isabel Export Locked: 1 Claim Mandates Maker-Checker IBAN Verification (BR-30)</strong>
+            Disbursement to claim <span class="font-mono font-bold">CLM-2024-2099</span> changed post-declaration from <span class="font-mono">BE30...7890</span> to <span class="font-mono">BE89...3210</span>. An independent handler or accountant must verify signed bank proof before file creation.
+          </div>
+        </div>
+        <button id="btn-review-iban-proof" class="shrink-0 btn-secondary text-xs bg-white text-amber-800 border-amber-300 hover:bg-amber-100">
+          Review RIB Proof
+        </button>
+      </div>
+
+      <!-- Payment Pre-Check Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+          <div class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+            Settlement Batch #2024-W43 (Total: <span class="font-mono text-slate-900 font-bold" id="batch-grand-total">€4,890.00</span>)
+          </div>
+          <span class="text-xs text-slate-500">Enforcing Single Verified IBAN Per Victim</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <thead class="bg-slate-50/50 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <tr>
+                <th scope="col" class="px-4 py-3">Claim Ref & Claimant</th>
+                <th scope="col" class="px-4 py-3">Federation</th>
+                <th scope="col" class="px-4 py-3">Payee IBAN</th>
+                <th scope="col" class="px-4 py-3">Security Status</th>
+                <th scope="col" class="px-4 py-3 text-right">Settlement Amount</th>
+                <th scope="col" class="px-4 py-3 text-center">Maker-Checker Signoff</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="batch-table-body">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- CONTEXTUAL SLIDE-OVER: Manager Escalation Drawer (>€1500)-->
+  <!-- ======================================================== -->
+  <div id="manager-drawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="drawer-title" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" id="drawer-backdrop"></div>
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+        <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <h2 id="drawer-title" class="text-lg font-bold text-white">Manager Governance Escalation</h2>
+          </div>
+          <button id="btn-close-drawer" class="text-slate-400 hover:text-white p-1 rounded-lg focus:outline-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="flex-1 p-5 overflow-y-auto space-y-4">
+          <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <strong>Multi-Tier Settlement Rule (BR-28):</strong> Payments > €1,500.00 and Reserves > €7,000.00 mandate Claire Controller (Manager SR-04) approval with digital sign-off stamp.
+          </div>
+
+          <!-- Escalation Item 1: High Payment -->
+          <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-white shadow-sm" id="escalation-card-payment">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="badge-red">Settlement > €1,500</span>
+                <h4 class="font-bold text-sm text-slate-900 mt-1">CLM-2024-4022 — Marc Degryse</h4>
+                <p class="text-xs text-slate-500">Ligament Reconstruction Surgery</p>
+              </div>
+              <span class="text-base font-black font-mono text-slate-900">€2,150.00</span>
+            </div>
+            <div class="p-2.5 rounded bg-slate-50 text-xs text-slate-600">
+              <span>Adjudicated by Marc Adjudicator: Mutuality gap exceeded standard threshold due to private orthopedic clinic fee.</span>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-slate-700 block">Manager Audit Comment:</label>
+              <input type="text" id="manager-audit-comment" value="Approved after orthopedist report verification" class="input-text text-xs">
+              <button id="btn-authorize-escalation" class="w-full btn-primary text-xs py-2">
+                Authorize & Stamp Approval (SR-04)
+              </button>
+            </div>
+          </div>
+
+          <!-- Escalation Item 2: High Reserve -->
+          <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-white shadow-sm" id="escalation-card-reserve">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="badge-amber">Reserve > €7,000</span>
+                <h4 class="font-bold text-sm text-slate-900 mt-1">CLM-2024-8119 — Thomas Meunier</h4>
+                <p class="text-xs text-slate-500">Complex Tibia Fracture</p>
+              </div>
+              <span class="text-base font-black font-mono text-slate-900">€8,500.00</span>
+            </div>
+            <p class="text-xs text-slate-600">Automatic reserve ceiling is €7,000. Handler requested €8,500 due to extended physiotherapy and wage loss forecast.</p>
+            <button id="btn-approve-reserve-escalation" class="w-full btn-secondary text-xs py-2 font-bold">
+              Confirm Reserve Expansion to €8,500
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: Relapse & Potential Duplicate Detection (FR-02)   -->
+  <!-- ======================================================== -->
+  <div id="relapse-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="relapse-modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+      <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full p-6 space-y-4">
+        <div class="flex items-center space-x-3 text-amber-600">
+          <div class="p-2 rounded-full bg-amber-100"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900" id="relapse-modal-title">Potential Relapse / Duplicate Detected</h3>
+            <p class="text-xs text-slate-500">Cross-federation historical indexing query match</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+          <p>The victim <strong>Jean Dupont (DOB: 23/08/1998)</strong> has an identical injury registered under closed file <strong>CLM-BE-2023-889</strong> with diagnosis <em>&ldquo;Right ACL Rupture&rdquo;</em>.</p>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200 font-mono text-[11px]">
+            <div>Prior Accident: <strong>03/05/2023</strong></div>
+            <div>Prior Payout: <strong>€3,410.00</strong></div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600">Under Arena Belgian Sports Policy rules, relapses occurring within 12 months may be reopened under the prior claim reserve, or opened as a new incident if full recovery was certified.</p>
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button id="btn-relapse-new" class="w-full sm:w-auto btn-secondary text-xs py-2 px-3">
+            Register as Distinct New Claim
+          </button>
+          <button id="btn-relapse-reopen" class="w-full sm:w-auto btn-primary text-xs py-2 px-4 shadow-sm font-bold">
+            Reopen Prior Claim CLM-BE-2023-889
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: Manual Tariff Line Override (FR-03 Heuristic #6)  -->
+  <!-- ======================================================== -->
+  <div id="override-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="override-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+      <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-base font-bold text-slate-900" id="override-title">Manual Tariff Reimbursement Override</h3>
+          <button id="btn-close-override" class="text-slate-400 hover:text-slate-600">&times;</button>
+        </div>
+        <p class="text-xs text-slate-600">Line item: <strong id="override-item-name">Physiotherapy Rehabilitation</strong>. Overriding requires a supervisor reason code and mandatory justification.</p>
+        <form id="override-form" class="space-y-3" onsubmit="return false;">
+          <div>
+            <label class="text-xs font-semibold text-slate-700 block mb-1">New Payable Amount (€)</label>
+            <input type="number" step="0.01" id="override-input-amount" value="18.50" class="input-text text-sm font-mono" required>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-700 block mb-1">Reason Code</label>
+            <select id="override-reason-code" class="input-text text-xs" required>
+              <option value="">-- Select Reason Code --</option>
+              <option value="OV-MED-03" selected>OV-MED-03: Medical Director exceptional approval on sport recovery</option>
+              <option value="OV-INAMI-01">OV-INAMI-01: Disputed mutuality attestation adjustment</option>
+              <option value="OV-COURT-04">OV-COURT-04: Legal settlement concession</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-700 block mb-1">Mandatory Justification Notes</label>
+            <textarea id="override-justification" rows="2" class="input-text text-xs" placeholder="Explain clinical or contractual rationale..." required>Medical Director exceptional approval on specialized sport recovery</textarea>
+            <p id="override-error-msg" class="text-xs text-red-600 hidden mt-1">Mandatory justification and supervisor code required for manual override</p>
+          </div>
+          <div class="flex justify-end space-x-2 pt-2">
+            <button type="button" id="btn-cancel-override" class="btn-secondary text-xs">Cancel</button>
+            <button type="submit" id="btn-save-override" class="btn-primary text-xs font-bold">Apply Override</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL: Maker-Checker RIB Attestation Verification (FR-04)-->
+  <!-- ======================================================== -->
+  <div id="rib-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="rib-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+      <div class="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-base font-bold text-slate-900" id="rib-title">Maker-Checker Bank Account Verification (BR-30)</h3>
+          <button id="btn-close-rib" class="text-slate-400 hover:text-slate-600">&times;</button>
+        </div>
+        <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900">
+          <strong>Claimant:</strong> Vincent Kompany | <strong>Claim:</strong> CLM-2024-2099<br>
+          <strong>Disbursement Target:</strong> <span class="font-mono font-bold">BE89 0098 7654 3210</span> (BNP Paribas Fortis)
+        </div>
+        <!-- Simulated RIB Document Visual -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 text-center space-y-2">
+          <div class="text-slate-400 font-mono text-xs uppercase tracking-widest">[ Verified Bank Identity Statement / RIB ]</div>
+          <p class="text-xs font-semibold text-slate-800">Attestation bancaire officielle certifiée par BNP Paribas Fortis</p>
+          <p class="text-xs text-slate-500 font-mono">Titulaire: Vincent Kompany &bull; Compte: BE89 0098 7654 3210</p>
+          <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Signed Identity Matches Claimant ID</span>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2 border-t border-slate-200">
+          <button type="button" id="btn-reject-rib" class="btn-secondary text-xs text-red-600 border-red-300">Reject IBAN Change</button>
+          <button type="button" id="btn-approve-rib" class="btn-primary text-xs font-bold">Approve IBAN Authenticity</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Accessible Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none" aria-live="polite"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js" defer></script>
+</body>
+</html>

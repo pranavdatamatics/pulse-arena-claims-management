@@ -1,0 +1,21 @@
+# Pulse Insurance & Arena Belgium Claims Management System — Requirements & UX Research
+
+**Domain:** Insurance / Health & Sports Bodily Injury
+
+## Executive Summary
+An intelligent claims intake, adjudication, and reimbursement management platform tailored for sports and leisure bodily-injury claims across Belgian federations and clubs. The platform automates multi-channel intake, OCR document extraction, coverage validation, tariff calculation against INAMI standards, and payment preparation while maintaining human-in-the-loop governance for exceptions, fraud detection, and regulatory compliance.
+
+## Functional Requirements
+- **FR-01 (Must Have) — Multi-Channel Intelligent Ingestion and OCR Classification**: Ingest claim notifications and medical evidence from shared mailboxes, federation PDF web portals, and scanned post. Automatically unpack threads, classify document types, perform multilingual OCR (FR/NL/EN), and assign per-field confidence scores for human verification when below thresholds.
+- **FR-02 (Must Have) — Automated Cover Validation, Duplicate Detection, and Registration**: Validate policy status, accident date within effective coverage periods, and premium payment status. Query historical claims across all federations for duplicates or injury relapse, create the claim entity in Insusoft with standard formatting conventions, and assign the baseline initial reserve up to €7,000.
+- **FR-03 (Must Have) — INAMI Tariff Reimbursement Engine and Explanation Breakdown**: Calculate line-by-line medical expenses by cross-referencing INAMI/RIZIV official tariffs, mutuality reimbursements, personal contributions, category sub-limits (e.g., pharmacy, physiotherapy, transport), and policy deductibles. Generate a structured bilingual décompte explaining non-reimbursed amounts.
+- **FR-04 (Must Have) — Maker-Checker Bank Account Verification and Fraud Prevention**: Enforce rigorous IBAN validation upon capture and payment. Trigger secure claimant verification workflows for any IBAN introduced or updated post-declaration. Detect anomalies such as duplicate amounts, suspicious timelines, or non-medical expenses, and suspend payments pending review.
+- **FR-05 (Must Have) — Multi-Tier Settlement Authorization and Insusoft Sync**: Prepare settlement quittances and route payments through threshold-based workflows (auto-prepared for handlers up to €1,500; mandatory Manager/Director approval above €1,500). Write approved settlements directly into Insusoft accounting queues.
+- **FR-06 (Should Have) — Rule-Based Dynamic Correspondence and Chasing Engine**: Generate context-aware bilingual communications (FR/NL/EN) using pre-approved templates based on claimant status (e.g., reprise du travail vs reprise du sport). Send automated acknowledgements and reminders according to configurable chasing timers (14/28 days), logging delivery status.
+
+## UX Heuristics & Guidelines Applied
+- **Visibility of System Status** (*Nielsen Heuristic #1*): Display pill badges for OCR extraction confidence (Green >= 85%, Amber < 80% 'Verification Required'), live Insusoft connection indicators, and Isabel payment pre-check validation status.
+- **Match between System and the Real World** (*Nielsen Heuristic #2*): Adopt official INAMI 6-digit nomenclature codes, standard mutuality deduction columns, and dual-language templates (FR/NL) reflecting authentic Belgian federation workflows.
+- **Error Prevention & Dual Control (Maker-Checker)** (*Nielsen Heuristic #5*): Lock the Isabel export button and Isabel batch preparation whenever an altered IBAN lacks secondary maker-checker sign-off (BR-30), and automatically block split disbursements across multiple bank accounts.
+- **Recognition over Recall & Explainable Adjudication** (*Nielsen Heuristic #6*): Annotate every calculated line-item deduction with human-readable Belgian insurance reason codes (e.g., 'RC-15: Supplement Exceeds Permitted 50% Tariff Limit' or 'RC-01: Deductible Already Exhausted').
+- **Doherty Threshold & Progressive Disclosure** (*Laws of UX*): Side-by-side split view for OCR document verification allowing immediate field validation and keyboard tabbing (Enter to commit, Tab to next field) without page refreshes.
